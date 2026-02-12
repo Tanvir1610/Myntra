@@ -9,17 +9,20 @@ import {
   StyleSheet,
 } from 'react-native';
 import { RecentlyViewedProduct } from '../utils/recentlyViewed';
+import { Ionicons } from '@expo/vector-icons';
 
 interface RecentlyViewedCarouselProps {
   items: RecentlyViewedProduct[];
   isLoading: boolean;
   onProductPress: (product: RecentlyViewedProduct) => void;
+  onRemoveProduct?: (productId: string) => void;
 }
 
 export const RecentlyViewedCarousel: React.FC<RecentlyViewedCarouselProps> = ({
   items,
   isLoading,
   onProductPress,
+  onRemoveProduct,
 }) => {
   if (isLoading) {
     return (
@@ -62,6 +65,14 @@ export const RecentlyViewedCarousel: React.FC<RecentlyViewedCarouselProps> = ({
                 <View style={styles.discountBadge}>
                   <Text style={styles.discountText}>{product.discount}% OFF</Text>
                 </View>
+              )}
+              {onRemoveProduct && (
+                <TouchableOpacity
+                  style={styles.removeButton}
+                  onPress={() => onRemoveProduct(product._id)}
+                >
+                  <Ionicons name="close-circle" size={24} color="#fff" />
+                </TouchableOpacity>
               )}
             </View>
 
@@ -167,5 +178,13 @@ const styles = StyleSheet.create({
   ratingText: {
     fontSize: 11,
     color: '#666',
+  },
+  removeButton: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    borderRadius: 12,
+    padding: 2,
   },
 });

@@ -4,7 +4,13 @@
  * This example shows how to add a product to the recently viewed list
  * when the user views a product detail page.
  * 
- * Usage in your product detail screen:
+ * The Recently Viewed feature:
+ * - Tracks products when users open the detail view
+ * - Stores data locally in AsyncStorage for offline access
+ * - Prevents duplicate entries automatically
+ * - Shows most recently viewed items first
+ * - Limits storage to 20 items max
+ * - Displays in horizontal carousel on home screen
  */
 
 import React, { useEffect } from 'react';
@@ -25,6 +31,10 @@ export const ProductDetailExample = ({ productId }: { productId: string }) => {
   };
 
   // Track product view when component mounts
+  // The product will be:
+  // - Added to recently viewed storage
+  // - Moved to the top if already exists (no duplicates)
+  // - Timestamped with current time
   useEffect(() => {
     const trackProductView = async () => {
       await addProduct({
@@ -52,8 +62,8 @@ export const ProductDetailExample = ({ productId }: { productId: string }) => {
  * 1. In your product detail/product page component, import the hook:
  *    import { useRecentlyViewed } from '../hooks/useRecentlyViewed';
  * 
- * 2. Call the hook:
- *    const { addProduct } = useRecentlyViewed();
+ * 2. Call the hook to get available functions:
+ *    const { addProduct, removeProduct, items, isLoading, clear } = useRecentlyViewed();
  * 
  * 3. When the product details are loaded, track the view:
  *    useEffect(() => {
@@ -63,16 +73,29 @@ export const ProductDetailExample = ({ productId }: { productId: string }) => {
  *          name: product.name,
  *          price: product.price,
  *          image: product.image,
- *          rating: product.rating,
- *          discount: product.discount,
+ *          rating: product.rating,        // optional
+ *          discount: product.discount,    // optional
  *        });
  *      }
  *    }, [product._id, addProduct]);
  * 
- * That's it! The product will automatically be:
- * - Added to the recently viewed list
- * - Displayed in the carousel on the home screen
- * - Kept in order by most recent view
- * - Duplicates will be prevented
- * - Persisted locally for offline access
+ * 4. Optional - Add remove button (view on home page):
+ *    <TouchableOpacity onPress={() => removeProduct(productId)}>
+ *      <Icon name="close" />
+ *    </TouchableOpacity>
+ * 
+ * AVAILABLE HOOK FUNCTIONS:
+ * - addProduct(product): Add a product to recently viewed
+ * - removeProduct(productId): Remove a specific product
+ * - clear(): Clear all recently viewed items
+ * - items: Array of recently viewed products (sorted by most recent first)
+ * - isLoading: Boolean indicating if items are loading
+ * 
+ * FEATURES:
+ * ✓ Automatic duplicate prevention - re-viewing moves item to top
+ * ✓ Chronological ordering - most recent always first
+ * ✓ Local persistence - works offline with AsyncStorage
+ * ✓ Storage limit - keeps only 20 most recent items
+ * ✓ Horizontal carousel - displays beautifully on home screen
+ * ✓ Remove functionality - users can delete items individually
  */
